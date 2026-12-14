@@ -1,0 +1,295 @@
+import java.util.LinkedList;
+import java.util.Queue;
+import java.util.Scanner;
+
+class Orderr {
+    private final int orderId;
+    private final String customerName;
+    private final String foodName;
+    private final double price;
+
+    public Orderr(int orderId, String customerName,
+                 String foodName, double price) {
+        this.orderId = orderId;
+        this.customerName = customerName;
+        this.foodName = foodName;
+        this.price = price;
+    }
+
+    public int getOrderId() {
+        return orderId;
+    }
+
+    public void display() {
+        System.out.printf("%-10d %-20s %-20s $%.2f%n",
+                orderId, customerName, foodName, price);
+    }
+}
+
+class Main {
+
+    private static final Queue<Orderr> orders = new LinkedList<>();
+    private static final Scanner input = new Scanner(System.in);
+
+    public static void main(String[] args) {
+
+        int choice;
+
+        do {
+            System.out.println("\n==================================");
+            System.out.println(" RESTAURANT ORDER MANAGEMENT SYSTEM");
+            System.out.println("==================================");
+            System.out.println("1. Add New Order");
+            System.out.println("2. Search Order");
+            System.out.println("3. Display All Orders");
+            System.out.println("4. Display First Order");
+            System.out.println("5. Display Last Order");
+            System.out.println("6. Process First Order");
+            System.out.println("7. Count Pending Orders");
+            System.out.println("8. Remaining Orders");
+            System.out.println("9. Clear All Orders");
+            System.out.println("0. Exit");
+            System.out.println("----------------------------------");
+
+            System.out.print("Enter your choice: ");
+            choice = readInteger();
+
+            switch (choice) {
+                case 1:
+                    addOrder();
+                    break;
+                case 2:
+                    searchOrder();
+                    break;
+                case 3:
+                    displayAllOrders();
+                    break;
+                case 4:
+                    displayFirstOrder();
+                    break;
+                case 5:
+                    displayLastOrder();
+                    break;
+                case 6:
+                    processFirstOrder();
+                    break;
+                case 7:
+                    countPendingOrders();
+                    break;
+                case 8:
+                    remainingOrders();
+                    break;
+                case 9:
+                    clearAllOrders();
+                    break;
+                case 0:
+                    System.out.println("Thank you! System closed.");
+                    break;
+                default:
+                    System.out.println("Invalid choice. Try again.");
+            }
+
+        } while (choice != 0);
+
+        input.close();
+    }
+
+    // 1. Add New Order
+    public static void addOrder() {
+
+        System.out.print("Enter Order ID: ");
+        int id = readInteger();
+
+        for (Orderr order : orders) {
+            if (order.getOrderId() == id) {
+                System.out.println("Order ID already exists!");
+                return;
+            }
+        }
+
+        System.out.print("Enter Customer Name: ");
+        String customer = input.nextLine().trim();
+
+        System.out.print("Enter Food Name: ");
+        String food = input.nextLine().trim();
+
+        if (customer.isEmpty() || food.isEmpty()) {
+            System.out.println("Name and food cannot be empty!");
+            return;
+        }
+
+        System.out.print("Enter Price: $");
+        double price = readPrice();
+
+        orders.offer(new Orderr(id, customer, food, price));
+
+        System.out.println("Order added successfully!");
+    }
+
+    // 2. Search Order
+    public static void searchOrder() {
+
+        if (orders.isEmpty()) {
+            System.out.println("No orders available.");
+            return;
+        }
+
+        System.out.print("Enter Order ID to search: ");
+        int id = readInteger();
+
+        for (Orderr order : orders) {
+            if (order.getOrderId() == id) {
+                System.out.println("Order Found:");
+                printHeader();
+                order.display();
+                return;
+            }
+        }
+
+        System.out.println("Order not found!");
+    }
+
+    // 3. Display All Orders
+    public static void displayAllOrders() {
+
+        if (orders.isEmpty()) {
+            System.out.println("No pending orders.");
+            return;
+        }
+
+        System.out.println("\nALL PENDING ORDERS");
+        printHeader();
+
+        for (Orderr order : orders) {
+            order.display();
+        }
+    }
+
+    // 4. Display First Order
+    public static void displayFirstOrder() {
+
+        Orderr first = orders.peek();
+
+        if (first == null) {
+            System.out.println("No orders available.");
+            return;
+        }
+
+        System.out.println("FIRST ORDER:");
+        printHeader();
+        first.display();
+    }
+
+    // 5. Display Last Order
+    public static void displayLastOrder() {
+
+        Orderr lastOrder = null;
+
+        for (Orderr order : orders) {
+            lastOrder = order;
+        }
+
+        if (lastOrder == null) {
+            System.out.println("No orders available.");
+            return;
+        }
+
+        System.out.println("LAST ORDER:");
+        printHeader();
+        lastOrder.display();
+    }
+
+    // 6. Process First Order
+    public static void processFirstOrder() {
+
+        Orderr processed = orders.poll();
+
+        if (processed == null) {
+            System.out.println("No orders to process.");
+            return;
+        }
+
+        System.out.println("Order processed successfully!");
+        printHeader();
+        processed.display();
+    }
+
+    // 7. Count Pending Orders
+    public static void countPendingOrders() {
+        System.out.println("Total Pending Orders: " + orders.size());
+    }
+
+    // 8. Remaining Orders
+    public static void remainingOrders() {
+
+        if (orders.isEmpty()) {
+            System.out.println("No remaining orders.");
+            return;
+        }
+
+        System.out.println("REMAINING ORDERS: " + orders.size());
+        printHeader();
+
+        for (Orderr order : orders) {
+            order.display();
+        }
+    }
+
+    // 9. Clear All Orders
+    public static void clearAllOrders() {
+
+        if (orders.isEmpty()) {
+            System.out.println("There are no orders to clear.");
+            return;
+        }
+
+        System.out.print("Are you sure? (yes/no): ");
+        String answer = input.nextLine().trim();
+
+        if (answer.equalsIgnoreCase("yes")) {
+            orders.clear();
+            System.out.println("All orders cleared successfully!");
+        } else {
+            System.out.println("Clear operation cancelled.");
+        }
+    }
+
+    // Table Header
+    public static void printHeader() {
+        System.out.printf("%-10s %-20s %-20s %s%n",
+                "Order ID", "Customer", "Food Name", "Price");
+        System.out.println("------------------------------------------------------------");
+    }
+
+    // Read valid integer
+    public static int readInteger() {
+
+        while (!input.hasNextInt()) {
+            System.out.print("Enter a valid integer: ");
+            input.next();
+        }
+
+        int number = input.nextInt();
+        input.nextLine();
+        return number;
+    }
+
+    // Read valid price
+    public static double readPrice() {
+
+        while (true) {
+            if (input.hasNextDouble()) {
+                double price = input.nextDouble();
+                input.nextLine();
+
+                if (price >= 0) {
+                    return price;
+                }
+            } else {
+                input.nextLine();
+            }
+
+            System.out.print("Enter a valid positive price: $");
+        }
+    }
+}
